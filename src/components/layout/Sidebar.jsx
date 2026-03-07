@@ -2,10 +2,15 @@ import { useState } from "react";
 import { LogoIcon, PlusIcon, ChatIcon, TrashIcon, ClearIcon } from "../../icons/index";
 import ProfilePopup from "./ProfilePopup";
 import { CHAT_GROUPS, PROFILE } from "../../constants";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Sidebar({ chats, activeChat, onNewChat, onSelectChat, onDeleteChat, onClearChat, open, onClose }) {
     const [hovered, setHovered] = useState(null);
     const [showProfile, setShowProfile] = useState(false);
+    const { profile, user } = useAuth();
+    const displayName = profile?.name || user?.user_metadata?.full_name || "User";
+    const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url;
+    const avatarLetter = displayName?.[0]?.toUpperCase() ?? "U";
 
     return (
         <>
@@ -105,12 +110,16 @@ export default function Sidebar({ chats, activeChat, onNewChat, onSelectChat, on
                             onClick={() => setShowProfile(p => !p)}
                             className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-white/[0.03] transition-all text-left"
                         >
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-[12px] font-bold text-white shrink-0">
-                                {PROFILE.avatar}
-                            </div>
+                            {avatarUrl ? (
+                                <img src={avatarUrl} alt={displayName} className="w-8 h-8 rounded-full shrink-0 object-cover" />
+                            ) : (
+                                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-[12px] font-bold text-white shrink-0">
+                                    {avatarLetter}
+                                </div>
+                            )}
                             <div className="flex-1 min-w-0">
-                                <p className="text-[13px] font-semibold text-white/80 truncate">{PROFILE.name}</p>
-                                <p className="text-[11px] text-white/25">{PROFILE.role}</p>
+                                <p className="text-[13px] font-semibold text-white/80 truncate">{displayName}</p>
+                                <p className="text-[11px] text-white/25 truncate">{profile?.email || user?.email}</p>
                             </div>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-white/20 shrink-0">
                                 <polyline points="18 15 12 9 6 15" />
